@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/common.js"></script>
+</head>
+<body data-title="Admin">
+<header class="nav"><div class="wrap nav-in">
+  <a class="brand" href="/"><span class="brand-mark" data-bind="logo">P</span><span data-bind="siteName">Punggs Cdn</span></a>
+  <span class="sticker">Admin</span>
+  <nav class="nav-links"><a href="/">Lihat web</a><a href="/docs">Docs</a><button class="btn sm ghost" id="logout" hidden>Keluar</button></nav>
+</div></header>
+
+<main class="wrap" style="padding-bottom:120px">
+<section class="card login" id="loginView">
+  <h1 style="font-size:2.2rem">Masuk admin</h1>
+  <p>Masukin password dari env <code>ADMIN_PASSWORD</code>.</p>
+  <div class="field"><label for="pw">Password</label><input class="input" id="pw" type="password" autocomplete="current-password"></div>
+  <button class="btn" id="loginBtn">Masuk</button>
+  <p class="err" id="loginErr" hidden></p>
+</section>
+
+<div id="panel" hidden>
+  <div class="tabs" role="tablist">
+    <button class="tab-btn" role="tab" data-tab="general">Umum</button>
+    <button class="tab-btn" role="tab" data-tab="contacts">Kontak</button>
+    <button class="tab-btn" role="tab" data-tab="theme">Tema</button>
+    <button class="tab-btn" role="tab" data-tab="upload">Upload</button>
+    <button class="tab-btn" role="tab" data-tab="files">File</button>
+    <button class="tab-btn" role="tab" data-tab="setup">Setup</button>
+  </div>
+
+  <div class="pane" id="tab-general">
+    <div class="card">
+      <h2>Identitas web</h2>
+      <div class="row">
+        <div class="field"><label for="f1">Nama web</label><input class="input" id="f1" data-k="siteName" maxlength="40"></div>
+        <div class="field"><label for="f2">Logo (1-3 karakter)</label><input class="input" id="f2" data-k="logo" maxlength="3"></div>
+      </div>
+      <div class="field"><label for="f3">Tagline</label><input class="input" id="f3" data-k="tagline" maxlength="120"></div>
+      <div class="field"><label for="f4">Footer</label><input class="input" id="f4" data-k="footer" maxlength="200"></div>
+    </div>
+    <div class="card">
+      <h2>Teks halaman utama</h2>
+      <div class="field"><label for="f5">Judul besar (hero)</label><input class="input" id="f5" data-k="heroTitle" maxlength="120"></div>
+      <div class="field"><label for="f6">Deskripsi hero</label><textarea class="input" id="f6" data-k="heroSub" maxlength="300" style="min-height:90px;font-family:inherit"></textarea></div>
+      <div class="field"><label for="f7">Teks berjalan (marquee)</label><input class="input" id="f7" data-k="marquee" maxlength="200"></div>
+      <div class="row">
+        <div class="field"><label for="f8">Judul kotak upload</label><input class="input" id="f8" data-k="uploadTitle" maxlength="60"></div>
+        <div class="field"><label for="f9">Judul bagian format</label><input class="input" id="f9" data-k="featuresTitle" maxlength="80"></div>
+        <div class="field"><label for="f10">Judul bagian cara pakai</label><input class="input" id="f10" data-k="stepsTitle" maxlength="80"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Layout</h2>
+      <div class="row">
+        <div class="field"><label for="f11">Susunan hero</label><select class="input" id="f11" data-k="layout"><option value="split">Kiri teks, kanan upload</option><option value="center">Tengah, ditumpuk</option></select></div>
+        <div class="field"><label>Lebar konten: <output data-out="container" data-unit="px"></output></label><input type="range" min="900" max="1500" step="20" data-k="container"></div>
+      </div>
+      <p class="lbl">Bagian yang ditampilkan</p>
+      <label class="switch"><input type="checkbox" data-k="show.marquee"><span class="sw"></span>Teks berjalan</label>
+      <label class="switch"><input type="checkbox" data-k="show.recent"><span class="sw"></span>Daftar upload pengunjung</label>
+      <label class="switch"><input type="checkbox" data-k="show.features"><span class="sw"></span>Format yang didukung</label>
+      <label class="switch"><input type="checkbox" data-k="show.steps"><span class="sw"></span>Cara pakai</label>
+      <label class="switch"><input type="checkbox" data-k="show.contacts"><span class="sw"></span>Kontak</label>
+    </div>
+  </div>
+
+  <div class="pane" id="tab-contacts">
+    <div class="card">
+      <h2>Kontak</h2>
+      <div class="field"><label for="c1">Judul bagian kontak</label><input class="input" id="c1" data-k="contactTitle" maxlength="80"></div>
+      <div class="field"><label for="c2">Deskripsi</label><input class="input" id="c2" data-k="contactSub" maxlength="300"></div>
+    </div>
+    <div class="card">
+      <h2>Daftar kontak</h2>
+      <p class="hint" style="margin-bottom:16px">Link harus diawali https://, mailto: atau tel:. Maksimal 8 kontak.</p>
+      <div id="contactRows"></div>
+      <button class="btn sm acc" id="addContact">Tambah kontak</button>
+    </div>
+  </div>
+
+  <div class="pane" id="tab-theme">
+    <div class="card"><h2>Preset tema</h2><div class="preset-grid" id="presets"></div></div>
+    <div class="card"><h2>Warna</h2><div class="row" id="colors"></div></div>
+    <div class="card">
+      <h2>Bentuk & gaya</h2>
+      <div class="row">
+        <div class="field"><label>Tebal border: <output data-out="theme.border" data-unit="px"></output></label><input type="range" min="0" max="10" data-k="theme.border"></div>
+        <div class="field"><label>Jarak bayangan: <output data-out="theme.shadow" data-unit="px"></output></label><input type="range" min="0" max="20" data-k="theme.shadow"></div>
+        <div class="field"><label>Radius sudut: <output data-out="theme.radius" data-unit="px"></output></label><input type="range" min="0" max="32" data-k="theme.radius"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="t1">Font</label><select class="input" id="t1" data-k="theme.font"><option value="grotesk">Archivo Black + Space Grotesk</option><option value="anton">Anton + Space Grotesk</option><option value="mono">Space Mono</option><option value="system">System</option></select></div>
+        <div class="field"><label for="t2">Pola background</label><select class="input" id="t2" data-k="theme.pattern"><option value="grid">Grid</option><option value="dots">Titik</option><option value="stripes">Garis miring</option><option value="none">Polos</option></select></div>
+      </div>
+      <label class="switch"><input type="checkbox" data-k="theme.uppercase"><span class="sw"></span>Judul & tombol huruf besar</label>
+      <label class="switch"><input type="checkbox" data-k="theme.glow"><span class="sw"></span>Glow neon di judul</label>
+      <label class="switch"><input type="checkbox" data-k="theme.tilt"><span class="sw"></span>Kartu & stiker miring</label>
+      <button class="btn sm danger" id="resetTheme">Reset ke Neon Punch</button>
+    </div>
+    <div class="card">
+      <h2>CSS kustom</h2>
+      <p class="hint" style="margin-bottom:12px">Opsional. CSS ini dipasang di semua halaman. Contoh: <code>.btn{letter-spacing:.05em}</code></p>
+      <textarea class="input" data-k="customCss" maxlength="6000" spellcheck="false" placeholder="/* CSS kamu */"></textarea>
+    </div>
+  </div>
+
+  <div class="pane" id="tab-upload">
+    <div class="card">
+      <h2>Aturan upload</h2>
+      <div class="field"><label>Maks ukuran file: <output data-out="maxMB" data-unit=" MB"></output></label><input type="range" min="0.5" max="4" step="0.5" data-k="maxMB"><p class="hint">Batas teknis Vercel Function sekitar 4,5 MB, jadi maksimal 4 MB.</p></div>
+      <label class="switch"><input type="checkbox" data-k="publicUpload"><span class="sw"></span>Upload publik (siapa aja boleh upload)</label>
+      <p class="hint">Kalau dimatiin, cuma admin (login) atau request dengan header <code>x-api-key</code> yang bisa upload.</p>
+    </div>
+  </div>
+
+  <div class="pane" id="tab-files">
+    <div class="card">
+      <h2>File di CDN</h2>
+      <div class="stat"><span class="sticker" id="fCount">0 file</span><span class="sticker" style="background:var(--accent)" id="fSize">0 B</span><button class="btn sm" id="fRefresh">Muat ulang</button></div>
+      <div id="fileList"><p class="hint">Memuat...</p></div>
+    </div>
+  </div>
+
+  <div class="pane" id="tab-setup">
+    <div class="card">
+      <h2>Status storage</h2>
+      <p><span class="sticker" id="setupSt">...</span></p>
+      <p class="hint">Kalau merah: cek env <code>GH_TOKEN</code>, <code>GH_REPO</code>, <code>GH_BRANCH</code> di Vercel, lalu Redeploy.</p>
+    </div>
+    <div class="card">
+      <h2>Backup pengaturan</h2>
+      <p>Simpan semua pengaturan web ke file JSON, atau pasang dari file.</p>
+      <button class="btn sm sec" id="exp">Export JSON</button>
+      <label class="btn sm acc" style="margin-left:10px">Import JSON<input type="file" id="imp" accept="application/json,.json" hidden></label>
+    </div>
+    <div class="card">
+      <h2>Ganti password admin</h2>
+      <p>Ubah env <code>ADMIN_PASSWORD</code> di Vercel (Settings, Environment Variables), lalu Redeploy.</p>
+    </div>
+  </div>
+
+  <div class="savebar" id="savebar" hidden><span>Ada perubahan belum disimpan</span><button class="btn" id="saveBtn">Simpan perubahan</button></div>
+</div>
+</main>
+<script src="/assets/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "punggs-cdn",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Punggs Cdn - uploader & CDN neon brutal. Jalan di Vercel, storage di GitHub.",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "dev": "vercel dev"
+  }
+}
