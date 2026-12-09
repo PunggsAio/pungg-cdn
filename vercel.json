@@ -4,6 +4,11 @@
   "rewrites": [
     { "source": "/f/:name", "destination": "/api/file?name=:name" }
   ],
+  "functions": {
+    "api/upload.js": { "maxDuration": 60 },
+    "api/file.js": { "maxDuration": 60 },
+    "api/files.js": { "maxDuration": 60 }
+  },
   "headers": [
     {
       "source": "/(.*)",

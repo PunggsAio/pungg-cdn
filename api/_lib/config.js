@@ -4,6 +4,8 @@ const gh = require('./gh');
 const DEFAULTS = {
   siteName: 'Punggs Cdn',
   logo: 'P',
+  logoUrl: '',
+  logoSize: 42,
   tagline: 'Upload file, copy link, kelar.',
   heroTitle: 'Upload apa aja. Dapet link CDN.',
   heroSub: 'Foto, video, dokumen, JSON sampai ZIP. Drop filenya, link permanen langsung jadi.',
@@ -19,7 +21,7 @@ const DEFAULTS = {
     { label: 'Telegram', url: 'https://t.me/CsPunggs' },
     { label: 'Channel WhatsApp', url: 'https://whatsapp.com/channel/0029Vb8lz9L4o7qSgV3Y1c2G' }
   ],
-  maxMB: 4,
+  maxMB: 100,
   publicUpload: true,
   layout: 'split',
   container: 1180,
@@ -29,7 +31,7 @@ const DEFAULTS = {
     bg: '#0c0714', surface: '#1a1028', fg: '#ffffff', ink: '#000000', line: '#ffffff',
     primary: '#c6ff00', secondary: '#ff3df2', accent: '#19e3ff', shadowColor: '#c6ff00',
     border: 4, shadow: 8, radius: 0,
-    font: 'grotesk', pattern: 'grid', uppercase: true, glow: true, tilt: true
+    font: 'grotesk', pattern: 'grid', uppercase: true, glow: true, tilt: true, style: 'brutal'
   },
   customCss: ''
 };
@@ -40,6 +42,7 @@ const num = (v, min, max, d) => { v = Number(v); return Number.isFinite(v) ? Mat
 const bool = (v, d) => (typeof v === 'boolean' ? v : d);
 const pick = (v, list, d) => (list.includes(v) ? v : d);
 const hex = (v, d) => (typeof v === 'string' && HEX.test(v) ? v.toLowerCase() : d);
+const asset = (v) => { v = String(v || '').trim().slice(0, 400); return /^(https?:\/\/|\/f\/)/i.test(v) ? v : ''; };
 const link = (v) => {
   v = String(v || '').trim().slice(0, 300);
   return /^(https?:\/\/|mailto:|tel:)/i.test(v) ? v : '';
@@ -51,6 +54,8 @@ function sanitize(i) {
   const out = {
     siteName: str(i.siteName, 40, D.siteName).trim() || D.siteName,
     logo: str(i.logo, 3, D.logo).trim() || D.logo,
+    logoUrl: asset(i.logoUrl),
+    logoSize: Math.round(num(i.logoSize, 28, 96, D.logoSize)),
     tagline: str(i.tagline, 120, D.tagline),
     heroTitle: str(i.heroTitle, 120, D.heroTitle),
     heroSub: str(i.heroSub, 300, D.heroSub),
@@ -61,7 +66,7 @@ function sanitize(i) {
     contactTitle: str(i.contactTitle, 80, D.contactTitle),
     contactSub: str(i.contactSub, 300, D.contactSub),
     footer: str(i.footer, 200, D.footer),
-    maxMB: num(i.maxMB, 0.5, 4, D.maxMB),
+    maxMB: num(i.maxMB, 1, 100, D.maxMB),
     publicUpload: bool(i.publicUpload, D.publicUpload),
     layout: pick(i.layout, ['split', 'center'], D.layout),
     container: Math.round(num(i.container, 900, 1500, D.container)),
@@ -71,8 +76,9 @@ function sanitize(i) {
       border: Math.round(num(t.border, 0, 10, D.theme.border)),
       shadow: Math.round(num(t.shadow, 0, 20, D.theme.shadow)),
       radius: Math.round(num(t.radius, 0, 32, D.theme.radius)),
-      font: pick(t.font, ['grotesk', 'mono', 'anton', 'system'], D.theme.font),
-      pattern: pick(t.pattern, ['grid', 'dots', 'stripes', 'none'], D.theme.pattern),
+      font: pick(t.font, ['grotesk', 'mono', 'anton', 'system', 'inter', 'serif', 'pixel', 'rounded', 'orbitron'], D.theme.font),
+      style: pick(t.style, ['brutal', 'soft', 'flat', 'glass', 'retro', 'outline'], D.theme.style),
+      pattern: pick(t.pattern, ['grid', 'dots', 'stripes', 'aurora', 'checker', 'none'], D.theme.pattern),
       uppercase: bool(t.uppercase, D.theme.uppercase),
       glow: bool(t.glow, D.theme.glow),
       tilt: bool(t.tilt, D.theme.tilt)

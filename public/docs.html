@@ -5,65 +5,67 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Docs</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Inter:wght@400;500;700;800&family=Nunito:wght@500;800&family=Orbitron:wght@500;800&family=Playfair+Display:wght@500;800&family=Press+Start+2P&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css">
 <script src="/assets/common.js"></script>
 </head>
-<body data-title="Dokumentasi">
+<body data-title="Docs">
 <header class="nav"><div class="wrap nav-in">
-  <a class="brand" href="/"><span class="brand-mark" data-bind="logo">P</span><span data-bind="siteName">Punggs Cdn</span></a>
-  <nav class="nav-links"><a href="/">Upload</a><a href="/docs">Docs</a><a href="/admin">Admin</a></nav>
+  <a class="brand" href="/"><span class="brand-mark">P</span><span data-bind="siteName">Punggs Cdn</span></a>
+  <nav class="nav-links"><a href="/">Upload</a><a href="/admin">Admin</a></nav>
 </div></header>
 
-<div class="wrap docs">
-<nav class="card toc" aria-label="Daftar isi">
-  <h3>Isi</h3>
-  <a href="#mulai">Mulai cepat</a><a href="#api">Upload via API</a><a href="#respons">Respons</a><a href="#akses">Akses file</a>
-  <a href="#format">Format & batas</a><a href="#error">Kode error</a><a href="#admin">Dashboard admin</a><a href="#deploy">Deploy</a><a href="#kontak">Bantuan</a>
-</nav>
+<main class="wrap" style="padding:40px 0 64px;max-width:860px">
+<h1 style="font-size:clamp(2.2rem,6vw,3.6rem)">Docs</h1>
 
-<main>
-<h1 style="font-size:clamp(2.2rem,6vw,3.6rem)">Dokumentasi</h1>
-
-<section class="doc-sec" id="mulai">
-<h2>Mulai cepat</h2>
-<p>Buka halaman utama, tarik file ke kotak upload, tunggu bar penuh, lalu copy link. Link-nya permanen dan bisa dipakai di mana aja: website, bot, README, chat.</p>
-<p>Format link: <code><span data-origin></span>/f/&lt;nama-file&gt;</code></p>
-</section>
-
-<section class="doc-sec" id="api">
-<h2>Upload via API</h2>
-<p>Kirim isi file mentah (raw body) ke <code>POST /api/upload</code> dengan header <code>X-Filename</code>. Tidak perlu multipart.</p>
-<h3>curl</h3>
-<pre>curl -X POST --data-binary @foto.png \
+<h2>curl</h2>
+<pre># sampai 3 MB
+curl -X POST --data-binary @foto.png \
   -H "X-Filename: foto.png" \
+  <span data-origin></span>/api/upload
+
+# kalau upload publik dimatikan
+curl -X POST --data-binary @foto.png \
+  -H "X-Filename: foto.png" \
+  -H "x-api-key: KUNCI_KAMU" \
   <span data-origin></span>/api/upload</pre>
-<h3>JavaScript</h3>
-<pre>const file = input.files[0];
-const res = await fetch('/api/upload', {
-  method: 'POST',
+
+<h2>Python (sampai 100 MB)</h2>
+<pre>import os, sys, requests
+
+BASE = "<span data-origin></span>"
+path = sys.argv[1]
+name = os.path.basename(path)
+size = os.path.getsize(path)
+H = {"X-Filename": name}
+# H["x-api-key"] = "KUNCI_KAMU"
+
+if size &lt;= 3 * 1024 * 1024:
+    r = requests.post(BASE + "/api/upload", data=open(path, "rb"), headers=H).json()
+else:
+    init = requests.post(BASE + "/api/upload?action=init",
+                         headers={**H, "X-Size": str(size)}).json()
+    T = {"X-Upload-Token": init["token"]}
+    with open(path, "rb") as f:
+        for i in range(init["total"]):
+            requests.post(f"{BASE}/api/upload?action=part&amp;i={i}",
+                          data=f.read(init["chunk"]), headers=T).raise_for_status()
+    r = requests.post(BASE + "/api/upload?action=done", headers=T).json()
+
+print(r["fullUrl"])</pre>
+
+<h2>JavaScript</h2>
+<pre>const res = await fetch("/api/upload", {
+  method: "POST",
   headers: {
-    'Content-Type': 'application/octet-stream',
-    'X-Filename': encodeURIComponent(file.name)
+    "Content-Type": "application/octet-stream",
+    "X-Filename": encodeURIComponent(file.name)
   },
   body: file
 });
 const data = await res.json();
 console.log(data.fullUrl);</pre>
-<h3>Python</h3>
-<pre>import requests
-with open("data.json", "rb") as f:
-    r = requests.post("<span data-origin></span>/api/upload",
-        data=f, headers={"X-Filename": "data.json"})
-print(r.json()["fullUrl"])</pre>
-<h3>Kalau upload publik dimatiin</h3>
-<p>Tambahkan header <code>x-api-key: &lt;UPLOAD_API_KEY&gt;</code> (isi dari env Vercel), atau <code>Authorization: Bearer &lt;token admin&gt;</code>.</p>
-<pre>curl -X POST --data-binary @file.zip \
-  -H "X-Filename: file.zip" -H "x-api-key: KUNCI_KAMU" \
-  <span data-origin></span>/api/upload</pre>
-</section>
 
-<section class="doc-sec" id="respons">
 <h2>Respons</h2>
 <pre>{
   "ok": true,
@@ -72,91 +74,43 @@ print(r.json()["fullUrl"])</pre>
   "size": 48213,
   "type": "image/png",
   "url": "/f/m3k2a1b-9f3c1d-foto.png",
-  "fullUrl": "https://domainkamu.vercel.app/f/m3k2a1b-9f3c1d-foto.png"
+  "fullUrl": "<span data-origin></span>/f/m3k2a1b-9f3c1d-foto.png"
 }</pre>
-<p>Kalau gagal: <code>{"ok": false, "error": "alasan"}</code> dengan status HTTP yang sesuai.</p>
-</section>
 
-<section class="doc-sec" id="akses">
 <h2>Akses file</h2>
-<div class="tbl-wrap"><table>
-<tr><th>URL</th><th>Fungsi</th></tr>
-<tr><td><code>/f/&lt;nama&gt;</code></td><td>Tampil langsung (gambar, video, audio, PDF, teks, JSON). Tipe lain otomatis terunduh.</td></tr>
-<tr><td><code>/f/&lt;nama&gt;?dl=1</code></td><td>Paksa download.</td></tr>
-</table></div>
-<p>Cache dibuat 1 tahun karena nama file unik. Video dan audio mendukung seek (Range request). CORS terbuka, jadi file bisa dipanggil dari domain lain.</p>
-</section>
+<pre><span data-origin></span>/f/NAMA_FILE
+<span data-origin></span>/f/NAMA_FILE?dl=1</pre>
 
-<section class="doc-sec" id="format">
-<h2>Format & batas</h2>
-<div class="tbl-wrap"><table>
-<tr><th>Jenis</th><th>Ekstensi</th></tr>
-<tr><td>Foto</td><td>jpg, jpeg, png, gif, webp, avif, bmp, ico, svg</td></tr>
-<tr><td>Video</td><td>mp4, webm, mov, mkv, m4v</td></tr>
-<tr><td>Audio</td><td>mp3, wav, ogg, m4a, flac</td></tr>
-<tr><td>Dokumen</td><td>pdf, doc, docx, xls, xlsx, ppt, pptx, txt, md, csv</td></tr>
-<tr><td>Data</td><td>json</td></tr>
-<tr><td>Arsip</td><td>zip, rar, 7z, tar, gz</td></tr>
-</table></div>
-<p>Ukuran maksimal per file diatur admin, paling besar <strong>4 MB</strong> (batas request Vercel Function). Buat file lebih besar, kompres dulu atau pakai storage lain.</p>
-</section>
+<h2>Format</h2>
+<pre>jpg jpeg png gif webp avif bmp ico svg
+mp4 webm mov mkv m4v mp3 wav ogg m4a flac
+pdf doc docx xls xlsx ppt pptx txt md csv
+json
+zip rar 7z tar gz</pre>
 
-<section class="doc-sec" id="error">
-<h2>Kode error</h2>
-<div class="tbl-wrap"><table>
-<tr><th>Status</th><th>Artinya</th></tr>
-<tr><td>400</td><td>File kosong atau nama file tidak valid.</td></tr>
-<tr><td>401</td><td>Upload dikunci. Pakai x-api-key atau login admin.</td></tr>
-<tr><td>404</td><td>File tidak ditemukan (mungkin sudah dihapus).</td></tr>
-<tr><td>413</td><td>File melebihi batas ukuran.</td></tr>
-<tr><td>415</td><td>Format file tidak didukung.</td></tr>
-<tr><td>500 / 502</td><td>Storage GitHub bermasalah. Cek env GH_TOKEN dan GH_REPO.</td></tr>
-</table></div>
-</section>
+<h2>Error</h2>
+<pre>400  body kosong / parameter salah
+401  upload dikunci / token salah
+404  file tidak ada
+413  file melebihi batas
+415  format tidak didukung
+5xx  storage GitHub bermasalah</pre>
 
-<section class="doc-sec" id="admin">
-<h2>Dashboard admin</h2>
-<p>Buka <a href="/admin">/admin</a> dan masuk dengan password dari env <code>ADMIN_PASSWORD</code>. Isinya:</p>
-<ul>
-<li><strong>Umum</strong>: nama web, logo, tagline, teks hero, footer, layout, dan bagian yang ditampilkan.</li>
-<li><strong>Kontak</strong>: tambah, ubah, atau hapus kontak.</li>
-<li><strong>Tema</strong>: 6 preset neon brutal, warna, border, bayangan, radius, font, pola background, glow, dan CSS kustom.</li>
-<li><strong>Upload</strong>: batas ukuran dan kunci upload publik.</li>
-<li><strong>File</strong>: lihat, copy link, dan hapus file.</li>
-<li><strong>Setup</strong>: status GitHub, backup, dan import pengaturan.</li>
-</ul>
-<p>Perubahan live-preview di halaman admin. Klik <strong>Simpan perubahan</strong> biar tampil ke semua pengunjung (butuh beberapa detik karena cache).</p>
-</section>
-
-<section class="doc-sec" id="deploy">
-<h2>Deploy ke Vercel</h2>
-<h3>1. Siapkan repo data</h3>
-<p>Buat repo GitHub baru (misal <code>punggs-cdn-data</code>, private lebih aman) dan centang <em>Add a README</em> biar branch <code>main</code> ada. Repo ini khusus nyimpen file dan config, terpisah dari repo kode supaya Vercel tidak redeploy tiap ada upload.</p>
-<h3>2. Buat token</h3>
-<p>GitHub, Settings, Developer settings, Fine-grained tokens. Pilih repo data saja, permission <code>Contents: Read and write</code>.</p>
-<h3>3. Push kode & import ke Vercel</h3>
-<pre>git init && git add . && git commit -m "punggs cdn"
+<h2>Deploy</h2>
+<pre>git init
+git add .
+git commit -m "punggs cdn"
 git branch -M main
 git remote add origin https://github.com/USERNAME/punggs-cdn.git
 git push -u origin main</pre>
-<p>Di Vercel: Add New Project, import repo kode, Framework Preset <em>Other</em>, lalu isi Environment Variables:</p>
-<div class="tbl-wrap"><table>
-<tr><th>Nama</th><th>Isi</th></tr>
-<tr><td><code>GH_TOKEN</code></td><td>Token dari langkah 2</td></tr>
-<tr><td><code>GH_REPO</code></td><td><code>username/punggs-cdn-data</code></td></tr>
-<tr><td><code>GH_BRANCH</code></td><td><code>main</code> (opsional)</td></tr>
-<tr><td><code>ADMIN_PASSWORD</code></td><td>Password login admin</td></tr>
-<tr><td><code>SESSION_SECRET</code></td><td>Teks acak panjang (opsional)</td></tr>
-<tr><td><code>UPLOAD_API_KEY</code></td><td>Kunci upload via API (opsional)</td></tr>
-</table></div>
-<p>Klik Deploy. Selesai. Buka <code>/admin</code> buat atur web.</p>
-</section>
 
-<section class="doc-sec" id="kontak">
-<h2>Butuh bantuan?</h2>
-<div class="grid" id="contacts"></div>
-</section>
+<h2>Env Vercel</h2>
+<pre>GH_TOKEN=ghp_xxxxxxxxxxxxxxxx
+GH_REPO=USERNAME/punggs-cdn-data
+GH_BRANCH=main
+ADMIN_PASSWORD=ganti-password
+SESSION_SECRET=teks-acak-panjang
+UPLOAD_API_KEY=kunci-opsional</pre>
 </main>
-</div>
 </body>
 </html>

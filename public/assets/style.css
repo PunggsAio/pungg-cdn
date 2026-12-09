@@ -36,7 +36,7 @@ section{padding:56px 0}
 .nav-in{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 0}
 .brand{display:flex;align-items:center;gap:12px;font-family:var(--fd);font-size:1.35rem;text-decoration:none;color:var(--fg);margin-right:auto}
 .brand:hover{background:none;color:var(--fg)}
-.brand-mark{display:grid;place-items:center;min-width:42px;height:42px;padding:0 6px;background:var(--primary);color:var(--ink);border:var(--bw) solid var(--line);border-radius:var(--r);box-shadow:4px 4px 0 var(--secondary);transform:rotate(-6deg)}
+.brand-mark{display:grid;place-items:center;min-width:var(--logo,42px);height:var(--logo,42px);padding:0 6px;background:var(--primary);color:var(--ink);border:var(--bw) solid var(--line);border-radius:var(--r);box-shadow:4px 4px 0 var(--secondary);transform:rotate(-6deg)}
 .nav-links{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .nav-links a{font-family:var(--fd);font-size:.95rem;padding:6px 12px;text-decoration:none;border:var(--bw) solid transparent;border-radius:var(--r)}
 .nav-links a:hover{border-color:var(--line);background:var(--primary);color:var(--ink)}
@@ -199,3 +199,64 @@ th{background:var(--primary);color:var(--ink);font-family:var(--fd);font-weight:
   section{padding:40px 0}
   body{font-size:16px}
 }
+
+/* ===== logo gambar ===== */
+.brand-mark.has-img{background:transparent;border:0;box-shadow:none;transform:none;padding:0;min-width:0}
+.brand-mark img{display:block;height:var(--logo,42px);width:auto;max-width:200px;object-fit:contain}
+
+/* ===== pola tambahan ===== */
+html.pat-aurora body{background-attachment:fixed;background-image:radial-gradient(60% 50% at 12% 8%,color-mix(in srgb,var(--primary) 38%,transparent),transparent),radial-gradient(50% 45% at 92% 18%,color-mix(in srgb,var(--secondary) 32%,transparent),transparent),radial-gradient(60% 50% at 50% 100%,color-mix(in srgb,var(--accent) 30%,transparent),transparent)}
+html.pat-checker body{background-image:conic-gradient(color-mix(in srgb,var(--fg) 8%,transparent) 25%,transparent 0 50%,color-mix(in srgb,var(--fg) 8%,transparent) 0 75%,transparent 0);background-size:56px 56px}
+
+/* ===== font khusus ===== */
+html.font-pixel h1{font-size:clamp(1.5rem,5vw,2.8rem);line-height:1.3;letter-spacing:0}
+html.font-pixel h2{font-size:clamp(1.1rem,3.4vw,1.8rem);line-height:1.35}
+html.font-pixel h3,html.font-pixel .btn,html.font-pixel .sticker,html.font-pixel .brand{font-size:.8rem;line-height:1.5}
+html.font-pixel .drop-big{font-size:1.1rem}
+html.font-orbitron h1{font-size:clamp(2rem,6vw,4.4rem)}
+html.font-serif h1,html.font-serif h2{font-weight:800}
+
+/* ===== GAYA UI ===== */
+html:not(.st-brutal){--h1-shadow:none}
+html.glow.st-glass,html.glow.st-outline,html.glow.st-soft{--h1-shadow:0 0 30px color-mix(in srgb,var(--primary) 55%,transparent)}
+html:not(.st-brutal) pre,html:not(.st-brutal) .brand-mark,html:not(.st-brutal) .toast,html:not(.st-brutal) .tab-btn[aria-selected=true],html:not(.st-brutal) .steps li::before{box-shadow:none}
+html:not(.st-brutal) .marquee{transform:none;margin-inline:0}
+html:not(.st-brutal) .brand-mark{transform:none}
+
+/* soft: bayangan lembut */
+html.st-soft .card,html.st-soft .btn{box-shadow:0 12px 32px color-mix(in srgb,var(--shadow-color) 26%,transparent)}
+html.st-soft .btn:hover{transform:translateY(-3px);box-shadow:0 16px 38px color-mix(in srgb,var(--shadow-color) 34%,transparent)}
+html.st-soft .btn:active{transform:translateY(0)}
+html.st-soft .contact:hover{transform:translateY(-3px)}
+
+/* flat: tanpa bayangan */
+html.st-flat .card,html.st-flat .btn{box-shadow:none}
+html.st-flat .btn:hover{transform:none;filter:brightness(1.12);box-shadow:none}
+html.st-flat .btn:active{transform:translateY(1px);box-shadow:none}
+html.st-flat .contact:hover{transform:none}
+
+/* outline: transparan + garis berpendar */
+html.st-outline .card{background:transparent;box-shadow:none}
+html.st-outline .btn{box-shadow:none}
+html.st-outline .btn:hover{transform:none;box-shadow:0 0 22px color-mix(in srgb,var(--shadow-color) 70%,transparent)}
+html.st-outline .btn:active{transform:translateY(1px);box-shadow:none}
+html.st-outline .card:hover{box-shadow:0 0 26px color-mix(in srgb,var(--shadow-color) 45%,transparent)}
+html.st-outline .nav,html.st-outline footer{background:color-mix(in srgb,var(--bg) 85%,transparent)}
+html.st-outline .contact:hover{background:transparent;transform:none}
+
+/* glass: kaca buram */
+html.st-glass .card,html.st-glass .q-item,html.st-glass .drop{background:color-mix(in srgb,var(--surface) 55%,transparent);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);box-shadow:0 10px 36px rgba(0,0,0,.28)}
+html.st-glass .nav,html.st-glass footer{background:color-mix(in srgb,var(--bg) 60%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+html.st-glass .btn{box-shadow:0 8px 24px color-mix(in srgb,var(--shadow-color) 40%,transparent)}
+html.st-glass .btn:hover{transform:translateY(-2px);box-shadow:0 12px 30px color-mix(in srgb,var(--shadow-color) 55%,transparent)}
+html.st-glass .contact:hover{background:color-mix(in srgb,var(--surface) 70%,transparent);transform:translateY(-3px)}
+
+/* retro: jendela jadul */
+html.st-retro .card,html.st-retro .btn,html.st-retro .tab-btn,html.st-retro .sticker{border-color:#fff #404040 #404040 #fff;box-shadow:inset -1px -1px 0 #000,inset 1px 1px 0 #dfdfdf}
+html.st-retro .btn:hover{transform:none;box-shadow:inset -1px -1px 0 #000,inset 1px 1px 0 #dfdfdf;filter:brightness(1.1)}
+html.st-retro .btn:active{transform:none;border-color:#404040 #fff #fff #404040;box-shadow:inset 1px 1px 0 #000}
+html.st-retro .input,html.st-retro select.input,html.st-retro textarea.input{border-color:#404040 #fff #fff #404040}
+html.st-retro .card h2,html.st-retro .card h3{font-size:1.1rem}
+html.st-retro .nav{background:#000080;color:#fff}
+html.st-retro .nav .brand,html.st-retro .nav-links a{color:#fff}
+html.st-retro .contact:hover{transform:none}

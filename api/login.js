@@ -7,7 +7,8 @@ module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method === 'GET') {
     const h = req.headers.authorization || '';
-    const ok = verify(h.startsWith('Bearer ') ? h.slice(7) : '');
+    const p = verify(h.startsWith('Bearer ') ? h.slice(7) : '');
+    const ok = !!p && p.role === 'admin';
     return ok ? res.status(200).json({ ok: true }) : res.status(401).json({ ok: false });
   }
   if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'Method tidak didukung.' });

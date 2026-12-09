@@ -43,21 +43,43 @@
     send(j.f, j.item).then(function (r) { done(j, r); }, function (e) { fail(j.item, e.message); })
       .then(function () { busy = false; run(); });
   }
-  function send(f, item) {
+  var CHUNK = 3 * 1048576;
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function xhr(url, headers, body, onprog) {
     return new Promise(function (ok, no) {
-      var x = new XMLHttpRequest(), bar = item.querySelector('.bar>i');
-      x.open('POST', '/api/upload');
-      x.setRequestHeader('Content-Type', 'application/octet-stream');
-      x.setRequestHeader('X-Filename', encodeURIComponent(f.name));
-      var t = PCDN.token(); if (t) x.setRequestHeader('Authorization', 'Bearer ' + t);
-      x.upload.onprogress = function (e) { if (e.lengthComputable) bar.style.width = (e.loaded / e.total * 100) + '%'; };
+      var x = new XMLHttpRequest(); x.open('POST', url);
+      Object.keys(headers).forEach(function (k) { x.setRequestHeader(k, headers[k]); });
+      if (onprog) x.upload.onprogress = function (e) { if (e.lengthComputable) onprog(e.loaded); };
       x.onload = function () {
         var j = {}; try { j = JSON.parse(x.responseText); } catch (e) {}
-        if (x.status < 300 && j.ok) { bar.style.width = '100%'; ok(j); }
+        if (x.status < 300 && j.ok) ok(j);
         else no(new Error(j.error || (x.status === 413 ? 'File kegedean untuk server.' : 'Gagal upload (' + x.status + ')')));
       };
       x.onerror = function () { no(new Error('Koneksi putus. Coba lagi.')); };
-      x.send(f);
+      x.send(body || null);
+    });
+  }
+  function send(f, item) {
+    var bar = item.querySelector('.bar>i'), lab = item.querySelector('small');
+    var setp = function (n) { bar.style.width = Math.min(100, n / f.size * 100) + '%'; };
+    var hd = { 'X-Filename': encodeURIComponent(f.name) }, t = PCDN.token();
+    if (t) hd.Authorization = 'Bearer ' + t;
+    if (f.size <= CHUNK) return xhr('/api/upload', Object.assign({ 'Content-Type': 'application/octet-stream' }, hd), f, setp);
+    var base = PCDN.bytes(f.size);
+    return xhr('/api/upload?action=init', Object.assign({ 'X-Size': String(f.size) }, hd), null).then(function (init) {
+      var T = { 'X-Upload-Token': init.token, 'Content-Type': 'application/octet-stream' }, i = 0;
+      function next() {
+        if (i >= init.total) return xhr('/api/upload?action=done', T, null);
+        lab.textContent = base + ' • bagian ' + (i + 1) + '/' + init.total;
+        var off = i * init.chunk, blob = f.slice(off, Math.min(f.size, off + init.chunk)), tries = 0;
+        function attempt() {
+          return xhr('/api/upload?action=part&i=' + i, T, blob, function (l) { setp(off + l); }).catch(function (e) {
+            if (++tries >= 3) throw e; return sleep(900 * tries).then(attempt);
+          });
+        }
+        return attempt().then(function () { i++; setp(i * init.chunk); return next(); });
+      }
+      return next();
     });
   }
   function done(j, r) {

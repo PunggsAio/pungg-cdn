@@ -24,7 +24,11 @@ const url = (c, path) => `https://api.github.com/repos/${c.r}/contents/${enc(pat
 async function fail(r) {
   let m = '';
   try { m = (await r.json()).message; } catch (_) {}
-  const e = new Error(`GitHub ${r.status}: ${m || r.statusText}`);
+  const c = { r: process.env.GH_REPO, b: process.env.GH_BRANCH || 'main' };
+  let hint = '';
+  if (r.status === 404) hint = ' | Cek: repo "' + c.r + '" ada? branch "' + c.b + '" ada? token punya Contents Read and write ke repo itu?';
+  if (r.status === 401) hint = ' | Token salah/expired.';
+  const e = new Error(`GitHub ${r.status}: ${m || r.statusText}${hint}`);
   e.status = 502; e.gh = r.status;
   return e;
 }
@@ -90,4 +94,4 @@ async function remove(path, message) {
   }
 }
 
-module.exports = { getJSON, getRaw, put, list, remove };
+module.exports = { meta, getJSON, getRaw, put, list, remove };

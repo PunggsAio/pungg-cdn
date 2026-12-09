@@ -18,10 +18,11 @@ const MIME = {
 };
 const INLINE = new Set(['jpg','jpeg','png','gif','webp','avif','bmp','ico','svg','mp4','webm','mov','m4v','mp3','wav','ogg','m4a','flac','pdf','txt','md','csv','json']);
 const NAME_RE = /^[a-z0-9]{6,10}-[a-f0-9]{6}-[A-Za-z0-9._-]{1,80}$/;
-const HARD_MAX = 4 * 1024 * 1024; // batas body Vercel Function ~4.5MB
+const CHUNK = 3 * 1024 * 1024;        // ukuran potongan upload (batas body Vercel ~4.5MB)
+const MAX_TOTAL = 100 * 1024 * 1024;  // maksimal total file
 
 function extOf(name) {
   const m = /\.([A-Za-z0-9]+)$/.exec(name || '');
   return m ? m[1].toLowerCase() : '';
 }
-module.exports = { MIME, INLINE, NAME_RE, HARD_MAX, extOf };
+module.exports = { MIME, INLINE, NAME_RE, CHUNK, MAX_TOTAL, extOf };

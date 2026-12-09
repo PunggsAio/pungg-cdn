@@ -2,7 +2,7 @@
 
 Uploader + CDN bertema **neon brutal**. Jalan di **Vercel**, file & config disimpan di **GitHub**.
 
-Fitur: upload foto/video/audio/dokumen/JSON/ZIP, link CDN permanen (`/f/nama`), API upload, dokumentasi (`/docs`), dan dashboard admin (`/admin`) buat ubah nama web, kontak, tema, layout, CSS, serta kelola file.
+Fitur: 17 preset tema + 6 gaya UI, logo bisa gambar/URL, upload foto/video/audio/dokumen/JSON/ZIP, link CDN permanen (`/f/nama`), API upload, dokumentasi (`/docs`), dan dashboard admin (`/admin`) buat ubah nama web, kontak, tema, layout, CSS, serta kelola file.
 
 ## Deploy cepat
 1. Buat repo GitHub **data** (private, centang README). Contoh: `punggs-cdn-data`.
@@ -12,7 +12,8 @@ Fitur: upload foto/video/audio/dokumen/JSON/ZIP, link CDN permanen (`/f/nama`), 
 5. Deploy, lalu buka `/admin`.
 
 ## Catatan penting
-- Batas file **4 MB** (limit request Vercel Function). Buat file besar, ganti storage ke Vercel Blob / Cloudflare R2.
+- Maks file **100 MB**. File >3 MB dipotong otomatis per 3 MB (batas request Vercel), disimpen sebagai bagian di GitHub, lalu disatuin saat diakses.
+- GitHub membatasi ~500 commit/jam, jadi 1 file 100 MB (34 bagian) menghabiskan sebagian jatah itu.
 - Pakai repo data terpisah, kalau tidak Vercel akan redeploy tiap ada upload.
 - Repo data bisa membengkak kalau banyak upload. Hapus file lewat admin secara berkala.
 - File upload disajikan dengan CSP sandbox + `nosniff` biar aman dari script nakal.

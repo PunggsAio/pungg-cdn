@@ -177,6 +177,19 @@
     }
   });
 
+  // ===== logo =====
+  $('#logoFile').onchange = function (e) {
+    var f = e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    if (!/^image\//.test(f.type)) return PCDN.toast('Pilih file gambar', true);
+    if (f.size > 3 * 1048576) return PCDN.toast('Logo maksimal 3 MB', true);
+    fetch('/api/upload', { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'X-Filename': encodeURIComponent(f.name), Authorization: 'Bearer ' + PCDN.token() }, body: f })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (!j.ok) throw new Error(j.error); state.logoUrl = j.url; fill(); live(); markDirty(); PCDN.toast('Logo terpasang. Klik Simpan.'); })
+      .catch(function (er) { PCDN.toast(er.message, true); });
+  };
+  $('#logoClear').onclick = function () { state.logoUrl = ''; fill(); live(); markDirty(); };
+
   showLogin();
   if (PCDN.token()) boot();
 })();

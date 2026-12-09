@@ -24,7 +24,7 @@ function bearer(req) {
   const h = req.headers.authorization || '';
   return h.startsWith('Bearer ') ? h.slice(7) : '';
 }
-const isAdmin = (req) => !!verify(bearer(req));
+const isAdmin = (req) => { const p = verify(bearer(req)); return !!p && p.role === 'admin'; };
 function apiKeyOk(req) {
   const k = process.env.UPLOAD_API_KEY;
   const got = req.headers['x-api-key'];
